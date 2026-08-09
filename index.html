@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Hot Wheels AR Store | Chevrolet Camaro 2013</title>
+
+  <!-- Model Viewer para 3D y Realidad Aumentada -->
+  <script type="module"
+    src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js">
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #080808;
+      color: white;
+    }
+
+    /* BARRA SUPERIOR */
+    header {
+      background: #e30613;
+      padding: 18px 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: -1px;
+    }
+
+    .logo span {
+      color: #ffd500;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 25px;
+      font-weight: bold;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 90vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 40px;
+      padding: 50px 7%;
+      background:
+        radial-gradient(circle at 70% 50%, #4a0000 0%, #120000 35%, #080808 70%);
+    }
+
+    .tag {
+      display: inline-block;
+      background: #ffd500;
+      color: #111;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(42px, 6vw, 78px);
+      line-height: .95;
+      text-transform: uppercase;
+      font-weight: 900;
+      font-style: italic;
+    }
+
+    h1 span {
+      color: #e30613;
+    }
+
+    .subtitle {
+      margin-top: 25px;
+      max-width: 550px;
+      color: #d1d1d1;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    /* PRECIO */
+    .price-box {
+      margin-top: 30px;
+      padding: 20px;
+      border-left: 5px solid #e30613;
+      background: rgba(255,255,255,.06);
+      max-width: 400px;
+    }
+
+    .old-price {
+      color: #999;
+      text-decoration: line-through;
+      font-size: 20px;
+    }
+
+    .new-price {
+      color: #ffd500;
+      font-size: 44px;
+      font-weight: 900;
+      margin: 4px 0;
+    }
+
+    .saving {
+      color: #48e06b;
+      font-weight: bold;
+    }
+
+    /* BOTONES */
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 16px 25px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      transition: .2s;
+    }
+
+    .btn-buy {
+      background: #e30613;
+      color: white;
+      box-shadow: 0 5px 20px rgba(227,6,19,.35);
+    }
+
+    .btn-buy:hover {
+      background: #ff1a28;
+      transform: translateY(-2px);
+    }
+
+    .btn-ar {
+      background: #ffd500;
+      color: #111;
+    }
+
+    .btn-ar:hover {
+      background: #ffe44d;
+      transform: translateY(-2px);
+    }
+
+    /* MODELO 3D */
+    .model-container {
+      position: relative;
+      min-height: 550px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 550px;
+      background: transparent;
+      --poster-color: transparent;
+    }
+
+    .model-label {
+      position: absolute;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,.75);
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      color: #ddd;
+      white-space: nowrap;
+    }
+
+    /* INFORMACIÓN */
+    .info {
+      padding: 80px 7%;
+      background: #111;
+      text-align: center;
+    }
+
+    .info h2 {
+      font-size: 38px;
+      text-transform: uppercase;
+      margin-bottom: 15px;
+    }
+
+    .info h2 span {
+      color: #e30613;
+    }
+
+    .info-intro {
+      color: #aaa;
+      max-width: 650px;
+      margin: auto;
+      line-height: 1.6;
+    }
+
+    .cards {
+      margin-top: 45px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: #1c1c1c;
+      padding: 30px 20px;
+      border-radius: 12px;
+      border-top: 4px solid #e30613;
+    }
+
+    .card .icon {
+      font-size: 35px;
+      margin-bottom: 15px;
+    }
+
+    .card h3 {
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: #aaa;
+      line-height: 1.5;
+    }
+
+    /* AR */
+    .ar-section {
+      padding: 80px 7%;
+      text-align: center;
+      background: linear-gradient(135deg, #e30613, #710006);
+    }
+
+    .ar-section h2 {
+      font-size: 40px;
+      text-transform: uppercase;
+      margin-bottom: 15px;
+    }
+
+    .ar-section p {
+      max-width: 650px;
+      margin: auto;
+      line-height: 1.6;
+    }
+
+    .qr-box {
+      margin: 35px auto 0;
+      max-width: 420px;
+      padding: 25px;
+      background: white;
+      color: #111;
+      border-radius: 12px;
+    }
+
+    .qr-box strong {
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 30px;
+      background: #050505;
+      color: #777;
+      font-size: 13px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 800px) {
+      header {
+        padding: 15px 5%;
+      }
+
+      nav {
+        display: none;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 45px 5%;
+      }
+
+      .model-container {
+        min-height: 420px;
+      }
+
+      model-viewer {
+        height: 420px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 48px;
+      }
+
+      .new-price {
+        font-size: 38px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      HOT <span>WHEELS</span>
+    </div>
+
+    <nav>
+      <a href="#producto">Producto</a>
+      <a href="#ar">Realidad Aumentada</a>
+      <a href="#comprar">Comprar</a>
+    </nav>
+  </header>
+
+
+  <!-- HERO -->
+  <main id="producto">
+
+    <section class="hero">
+
+      <div class="hero-content">
+
+        <div class="tag">
+          🚗 EDICIÓN COLECCIONABLE
+        </div>
+
+        <h1>
+          Chevrolet<br>
+          <span>Camaro 2013</span>
+        </h1>
+
+        <p class="subtitle">
+          Descubre el Chevrolet Camaro 2013 Hot Wheels SE Convertible.
+          Explora el modelo en 3D y llévalo a tu mundo con realidad aumentada.
+        </p>
+
+
+        <!-- PRECIO -->
+        <div class="price-box">
+
+          <div class="old-price">
+            Precio de referencia: $130.000 COP
+          </div>
+
+          <div class="new-price">
+            $100.000 COP
+          </div>
+
+          <div class="saving">
+            ¡Ahorras $30.000 COP!
+          </div>
+
+        </div>
+
+
+        <!-- BOTONES -->
+        <div class="buttons">
+
+          <a
+            id="comprar"
+            class="btn btn-buy"
+            href="https://shopping.mattel.com/es-es/products/hot-wheels-surtido-vehiculos-premium-coches-reconocidos-fpy86-es-es?bvstate=pg:2/ct:r"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            🛒 Comprar ahora
+          </a>
+
+          <button
+            class="btn btn-ar"
+            onclick="activarAR()"
+          >
+            📱 Ver en realidad aumentada
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- MODELO 3D -->
+      <div class="model-container">
+
+        <model-viewer
+          id="camaro"
+          src="modelo.glb"
+          alt="Chevrolet Camaro 2013 Hot Wheels SE Convertible"
+          camera-controls
+          auto-rotate
+          rotation-per-second="25deg"
+          shadow-intensity="1"
+          exposure="1"
+          environment-image="neutral"
+          ar
+          ar-modes="webxr scene-viewer quick-look"
+          camera-orbit="0deg 75deg 105%"
+          min-camera-orbit="auto auto 80%"
+          max-camera-orbit="auto auto 130%"
+        >
+
+          <button
+            slot="ar-button"
+            class="btn btn-ar"
+          >
+            📱 Colocar en mi espacio
+          </button>
+
+        </model-viewer>
+
+        <div class="model-label">
+          ↔ Arrastra para girar · 🔍 Usa el gesto para acercar
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- INFORMACIÓN -->
+    <section class="info">
+
+      <h2>
+        Conoce el <span>Camaro</span>
+      </h2>
+
+      <p class="info-intro">
+        Una experiencia interactiva para conocer el producto antes de comprarlo.
+        Explora el vehículo en 3D desde tu computador o utiliza tu celular
+        para visualizarlo mediante realidad aumentada.
+      </p>
+
+
+      <div class="cards">
+
+        <div class="card">
+          <div class="icon">🏎️</div>
+          <h3>Diseño deportivo</h3>
+          <p>
+            Un modelo inspirado en el Chevrolet Camaro 2013,
+            presentado en una experiencia digital interactiva.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="icon">🔄</div>
+          <h3>Modelo 3D</h3>
+          <p>
+            Gira, acerca y observa el modelo desde diferentes ángulos
+            directamente desde tu navegador.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="icon">📱</div>
+          <h3>Realidad aumentada</h3>
+          <p>
+            Desde un dispositivo compatible puedes colocar el modelo
+            virtualmente en tu entorno.
+          </p>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- AR -->
+    <section class="ar-section" id="ar">
+
+      <h2>
+        Ponlo en tu mundo
+      </h2>
+
+      <p>
+        Escanea el código QR desde tu celular para acceder a la experiencia
+        y visualizar el Chevrolet Camaro en realidad aumentada.
+      </p>
+
+      <div class="qr-box">
+
+        <strong>
+          📱 ESCANEA PARA VER EN AR
+        </strong>
+
+        <p>
+          El código QR se agregará cuando publiquemos
+          la página en GitHub Pages.
+        </p>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer>
+
+    <p>
+      © 2026 Hot Wheels AR Store · Experiencia WebAR
+    </p>
+
+    <p style="margin-top:8px;">
+      Proyecto académico de comercio electrónico y realidad aumentada.
+    </p>
+
+  </footer>
+
+
+  <!-- JAVASCRIPT -->
+  <script>
+
+    function activarAR() {
+
+      const modelo = document.getElementById("camaro");
+
+      if (modelo.canActivateAR) {
+
+        modelo.activateAR();
+
+      } else {
+
+        alert(
+          "La realidad aumentada no está disponible en este dispositivo. " +
+          "Puedes continuar explorando el modelo 3D."
+        );
+
+      }
+
+    }
+
+  </script>
+
+</body>
+</html>
